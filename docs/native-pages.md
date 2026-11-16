@@ -255,3 +255,6 @@ cache, album header and playlist rows without playback.
 Catalog refreshes with incomplete quality retain known technical values. Actual
 decoder measurements can still correct them. The album header uses the highest
 known track resolution while the list preserves each track's individual format.
+
+Optional negotiated navigation trees, bounded mixed collections and public embedded
+pages use the [native collections contract](native-collections.md).
