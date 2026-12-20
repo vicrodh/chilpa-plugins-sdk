@@ -79,6 +79,7 @@ other value leaves the capability off.
 | `playlist_import` | `1` | The playlist import screen. |
 | `settings` | `true` | The settings form. `"auth": "browser"` does the same. |
 | `downloads` | `true` | The downloads view. |
+| `stream_read` | `1` | `stream.read`, so the host can read a track the plugin serves itself without connecting to it: a loopback `url` where the sandbox keeps the host off the plugin's port, and a `stream:` address on any system (see [`track.resolve`](https://github.com/vicrodh/chilpa-plugins-sdk/blob/main/docs/native-source.md#trackresolve)). |
 
 ## Methods
 
@@ -86,6 +87,7 @@ other value leaves the capability off.
 | --- | --- | --- | --- |
 | `search` | Global search, to every enabled `source`; Open music link, the broker and artist scenes, to sources with `search`; artist lookups by name | 30 s; 15 s from a link | [source](https://github.com/vicrodh/chilpa-plugins-sdk/blob/main/docs/native-source.md) |
 | `track.resolve` | Before a track plays, sometimes ahead of time | 20 s | [source](https://github.com/vicrodh/chilpa-plugins-sdk/blob/main/docs/native-source.md) |
+| `stream.read` | With `stream_read: 1`, while a track it serves itself plays | 20 s a read | [source](https://github.com/vicrodh/chilpa-plugins-sdk/blob/main/docs/native-source.md) |
 | `track.get` | A list shows a track the host has not read; a linked track | 30 s; 15 s from a link | [source](https://github.com/vicrodh/chilpa-plugins-sdk/blob/main/docs/native-source.md) |
 | `album.get`, `playlist.get` | The listener opens or plays an album or playlist | 30 s | [source](https://github.com/vicrodh/chilpa-plugins-sdk/blob/main/docs/native-source.md) |
 | `artist.get` | An artist or label card without `pages`; artist lookups by name | 30 s | [source](https://github.com/vicrodh/chilpa-plugins-sdk/blob/main/docs/native-source.md) |
