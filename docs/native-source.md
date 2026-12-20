@@ -61,7 +61,7 @@ search, with `text` and `limit` only.
 {"jsonrpc":"2.0","id":8,"result":{"url":"https://audio.example.org/90.flac","format":{"codec":"flac"},"resolution_id":"ticket-1","normalization":{"gain_db":-4.2,"peak":0.93}}}
 ```
 
-The host reads `url`, which must be `http` or `https`; `format.codec`, which
+The host reads `url`, which must be `http`, `https` or `stream:` (below); `format.codec`, which
 tells the decoder what the bytes are; `resolution_id` for
 [playback events](playback-events.md); and `normalization`, described in
 [native pages](native-pages.md). It ignores everything else.
@@ -73,6 +73,42 @@ text, JSON, XML or an image. The host may resolve a track before it plays and
 use the address up to two minutes later, then reads it window by window while
 the track plays and after every seek, so it has to stay valid all that
 time.
+
+### A track the plugin serves itself
+
+A plugin that builds the bytes itself, such as one that decrypts segments,
+can hand them over through its channel instead of over HTTP. It advertises
+`stream_read: 1` and answers `stream.read`:
+
+```json
+{"jsonrpc":"2.0","id":30,"method":"stream.read","params":{"url":"stream:track/90","offset":0,"length":1048576}}
+{"jsonrpc":"2.0","id":30,"result":{"total":31457280,"data":"<base64>","type":"audio/flac"}}
+```
+
+`url` is the address the plugin resolved, exactly as it gave it. `total` is
+the whole stream's length in bytes and must not change between reads;
+`data` is base64 of the bytes from `offset`, at most `length` of them
+(1 MiB at most), and exactly `length` unless the stream ends first; `type` is
+optional. To refuse, answer a JSON-RPC error whose `data.status` is the HTTP
+status a server would send (404 for an unknown address, 416 for an offset
+past the end); any other error ends the read. The host reads the track window
+by window and after every seek, so `stream.read` must answer any offset for
+as long as the track may play.
+
+There are two ways to use it:
+
+- **`stream:` addresses.** When `initialize` carries `features.channel_streams: 1`,
+  `track.resolve` may answer `"url":"stream:<id>"`, where `<id>` is any
+  non-empty text of at most 1024 bytes without control characters. The host
+  reads it only through `stream.read`, on every system, and never opens a
+  port, socket or file of the plugin for it. Without `stream_read: 1` the
+  track fails to play.
+- **Loopback addresses.** A plugin that serves plain `http` on its own
+  loopback port (`127.0.0.1`, `[::1]` or `localhost`) keeps answering that
+  `url`. Where the sandbox keeps the host off the plugin's port (Windows),
+  the host reads it through `stream.read` instead, which `features.stream_read: 1`
+  announces; without `stream_read: 1` such a track fails there with a
+  message asking to update the plugin.
 
 ## `track.get`
 
